@@ -14,6 +14,7 @@
 #include "resume_hook_1140.h"
 #include "util.h"
 #include "paging.h"
+#include "launcher.h"
 
 #include "break_hv_payload/break_hv.h"
 
@@ -269,6 +270,7 @@ int main(void)
 #define DEBUG_MP_STARTUP_PAYLOAD 0
 #if DEBUG_MP_STARTUP_PAYLOAD == 0
   if (kread64(oracle) != 0) {
+    notifyf("GoldHEN Plugin Patcher has already patched the system!\n", soc_id);
     return 0;
   }
 #endif
@@ -399,8 +401,13 @@ int main(void)
 
         printf("[+] Cleaning up resume hook\n");
         resume_hook_1140_cleanup(cave);
-
-
+        sleep(3);
+        if(launch_elf_from_file(KSTUFF_LITE_ELF_PATH) != 0) {
+          printf("[!] Failed to launch K-Stuff-lite ELF\n");
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '/data/pldmgr/payloads/kstuff-lite/'\nDoes the file exist?");
+          return -1;
+        }
+        notifyf("GoldHEN Plugin Patcher\nK-Stuff-lite launched, enjoy!\n");
         return 0;
       } else if (entered != 0) {
         printf("[!] AP payload partial: entered=0x%lx done=0x%lx\n",
@@ -441,8 +448,13 @@ int main(void)
 
         printf("[+] Uninstalling hook\n");
         uninstall_hook(HOOK_CORE, cave);
-        // TODO: Patch kernel and all that fun stuff, we don't feel like doing this so someone else can do it :)
-
+        sleep(3);
+        if(launch_elf_from_file(KSTUFF_LITE_ELF_PATH) != 0) {
+          printf("[!] Failed to launch K-Stuff-lite ELF\n");
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '/data/pldmgr/payloads/kstuff-lite/'\nDoes the file exist?");
+          return -1;
+        }
+        notifyf("GoldHEN Plugin Patcher\nK-Stuff-lite launched, enjoy!\n");
         return 0;
       }
 

@@ -1,0 +1,266 @@
+#include "launcher.h"
+#include "autoloader.h"
+
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <limits.h>   /* PATH_MAX */
+#include <errno.h>
+#include <dirent.h>
+#include <netinet/in.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+static const unsigned char ELF_MAGIC[4] = { 0x7f, 'E', 'L', 'F' };
+
+/* -----------------------------------------------------------------------
+ * Internal: open a TCP connection to 127.0.0.1:ELFLDR_PORT
+ * Returns the connected socket fd on success, -1 on failure.
+ * ----------------------------------------------------------------------- */
+static int connect_to_elfldr(void) {
+    int sock = socket(AF_INET, SOCK_STREAM, 0);
+    if (sock < 0) {
+        printf("[autoloader] launcher: socket() failed\n");
+        fflush(stdout);
+        return -1;
+    }
+
+    struct sockaddr_in addr;
+    addr.sin_family = AF_INET;
+    addr.sin_port   = htons(ELFLDR_PORT);
+    addr.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+    if (connect(sock, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
+        close(sock);
+        return -1;
+    }
+
+    return sock;
+}
+
+/* -----------------------------------------------------------------------
+ * Internal: stream 'len' bytes from 'data' to 'sock'
+ * Returns 0 on success, -1 on error.
+ * ----------------------------------------------------------------------- */
+static int stream_bytes(int sock, const uint8_t *data, size_t len) {
+    size_t offset = 0;
+    while (offset < len) {
+        ssize_t sent = send(sock, data + offset, len - offset, 0);
+        if (sent <= 0) {
+            printf("[autoloader] launcher: send() failed after %zu bytes\n", offset);
+            fflush(stdout);
+            return -1;
+        }
+        offset += (size_t)sent;
+    }
+    return 0;
+}
+
+/* -----------------------------------------------------------------------
+ * wait_for_elfldr
+ * ----------------------------------------------------------------------- */
+int wait_for_elfldr(void) {
+    printf("[autoloader] Waiting for elfldr on port %d...\n", ELFLDR_PORT);
+    fflush(stdout);
+
+    for (int i = 0; i < ELFLDR_WAIT_RETRIES; i++) {
+        int sock = connect_to_elfldr();
+        if (sock >= 0) {
+            close(sock);
+            printf("[autoloader] elfldr ready (attempt %d)\n", i + 1);
+            fflush(stdout);
+            return 0;
+        }
+        usleep(ELFLDR_WAIT_DELAY_US);
+    }
+
+    printf("[autoloader] elfldr did not become ready in time\n");
+    fflush(stdout);
+    return -1;
+}
+
+/* Read exactly n bytes unless EOF/error. Returns bytes read, or -1. */
+static ssize_t read_full(int fd, void *buf, size_t n)
+{
+    size_t got = 0;
+    while (got < n) {
+        ssize_t r = read(fd, (char *)buf + got, n - got);
+        if (r == 0) break;                 /* EOF: file too short */
+        if (r < 0) {
+            if (errno == EINTR) continue;
+            return -1;
+        }
+        got += (size_t)r;
+    }
+    return (ssize_t)got;
+}
+
+
+static int is_elf(int dfd, const char *name)
+{
+    /* O_NONBLOCK so a FIFO in the directory can't hang us on open(). */
+    int fd = openat(dfd, name, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0) return -1;
+
+    struct stat st;
+    int result = 0;
+
+    if (fstat(fd, &st) < 0) {
+        result = -1;
+    } else if (S_ISREG(st.st_mode)) {
+        unsigned char hdr[4];
+        ssize_t n = read_full(fd, hdr, sizeof hdr);
+        if (n < 0)
+            result = -1;
+        else if (n == (ssize_t)sizeof hdr && memcmp(hdr, ELF_MAGIC, 4) == 0)
+            result = 1;
+    }
+
+    int saved = errno;   /* don't let close() clobber the error we report */
+    close(fd);
+    errno = saved;
+    return result;
+}
+/* -----------------------------------------------------------------------
+ * launch_elf_from_file
+ * ----------------------------------------------------------------------- */
+int launch_elf_from_file(const char *path) {
+
+    DIR *dir = opendir(path);
+    if (!dir) {
+        printf("[autoloader] launch_file: opendir() failed for: %s\n", path);
+        fflush(stdout);
+        return -1;
+    }
+    int dfd = dirfd(dir);
+
+    char elf_path[PATH_MAX];
+    elf_path[0] = '\0';
+
+    /* avoid "dir//file" if path already ends in '/' */
+    size_t plen = strlen(path);
+    const char *sep = (plen > 0 && path[plen - 1] == '/') ? "" : "/";
+
+    for (;;) {
+        errno = 0;
+        struct dirent *ent = readdir(dir);
+        if (ent == NULL) {
+            if (errno != 0)
+                fprintf(stderr, "readdir %s: %s\n", path, strerror(errno));
+            break;
+        }
+
+        const char *name = ent->d_name;
+        if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
+            continue;
+
+        int r = is_elf(dfd, name);
+        if (r < 0) {
+            fprintf(stderr, "%s%s%s: %s\n", path, sep, name, strerror(errno));
+            continue;
+        }
+        if (r == 0)
+            continue;
+
+        int n = snprintf(elf_path, sizeof elf_path, "%s%s%s", path, sep, name);
+        if (n < 0 || (size_t)n >= sizeof elf_path) {
+            fprintf(stderr, "[autoloader] path too long: %s%s%s\n", path, sep, name);
+            elf_path[0] = '\0';
+            return -1;
+        }
+        break;                      /* use the first ELF found */
+    }
+
+    closedir(dir);                  /* ent/name are invalid from here on */
+
+    if (elf_path[0] == '\0') {
+        printf("[autoloader] launch_file: no ELF found in: %s\n", path);
+        fflush(stdout);
+        return -1;
+    }
+
+    printf("[autoloader] Launching ELF from file: %s\n", elf_path);
+    fflush(stdout);
+
+    int fd = open(elf_path, O_RDONLY);
+    if (fd < 0) {
+        printf("[autoloader] launch_file: open() failed for: %s (%s)\n",
+               elf_path, strerror(errno));
+        fflush(stdout);
+        return -1;
+    }
+
+    struct stat st;
+    if (fstat(fd, &st) < 0) {
+        printf("[autoloader] launch_file: fstat() failed\n");
+        fflush(stdout);
+        close(fd);
+        return -1;
+    }
+
+    int sock = connect_to_elfldr();
+    if (sock < 0) {
+        printf("[autoloader] launch_file: could not connect to elfldr\n");
+        fflush(stdout);
+        close(fd);
+        return -1;
+    }
+
+    /* Stream file in chunks */
+    uint8_t buf[8192];
+    ssize_t n;
+    size_t total = 0;
+    int error = 0;
+
+    while ((n = read(fd, buf, sizeof(buf))) > 0) {
+        if (stream_bytes(sock, buf, (size_t)n) != 0) {
+            error = 1;
+            break;
+        }
+        total += (size_t)n;
+    }
+
+    if (n < 0) {
+        printf("[autoloader] launch_file: read() error\n");
+        fflush(stdout);
+        error = 1;
+    }
+
+    printf("[autoloader] launch_file: sent %zu bytes%s\n",
+           total, error ? " (with errors)" : "");
+    fflush(stdout);
+
+    close(sock);
+    close(fd);
+    return error ? -1 : 0;
+}
+
+/* -----------------------------------------------------------------------
+ * launch_elf_from_memory
+ * ----------------------------------------------------------------------- */
+int launch_elf_from_memory(const uint8_t *data, size_t len) {
+    printf("[autoloader] Launching ELF from memory (%zu bytes)\n", len);
+    fflush(stdout);
+
+    int sock = connect_to_elfldr();
+    if (sock < 0) {
+        printf("[autoloader] launch_mem: could not connect to elfldr\n");
+        fflush(stdout);
+        return -1;
+    }
+
+    int ret = stream_bytes(sock, data, len);
+    close(sock);
+
+    if (ret == 0) {
+        printf("[autoloader] launch_mem: sent %zu bytes OK\n", len);
+    } else {
+        printf("[autoloader] launch_mem: send failed\n");
+    }
+    fflush(stdout);
+
+    return ret;
+}
