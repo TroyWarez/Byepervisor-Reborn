@@ -424,7 +424,6 @@ int main(void)
               return -1;
             }
         #endif
-        notifyf("K-Stuff-lite launched, enjoy!\n");
         return 0;
       } else if (entered != 0) {
         printf("[!] AP payload partial: entered=0x%lx done=0x%lx\n",
@@ -480,7 +479,6 @@ int main(void)
             return -1;
         }
         #endif
-        notifyf("K-Stuff-lite launched, enjoy!\n");
         return 0;
       }
 
