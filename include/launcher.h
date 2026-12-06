@@ -3,8 +3,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define REPO_HASH "e8cce5d1"
-#define KSTUFF_LITE_ELF_PATH "/data/pldmgr/payloads/repo/kstuff-lite@" REPO_HASH "/"
+#define REPO_BASE_PATH "/data/pldmgr/payloads/repo"
+#define ELF_AT_SEARCH_PATH "kstuff-lite"
 
 /**
  * Send an ELF file from the filesystem to the local elfldr socket (port 9021).

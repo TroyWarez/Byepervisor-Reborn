@@ -410,9 +410,9 @@ int main(void)
         printf("[+] Cleaning up resume hook\n");
         resume_hook_1140_cleanup(cave);
         sleep(3);
-        if(launch_elf_from_file(KSTUFF_LITE_ELF_PATH) != 0) {
+        if(launch_elf_from_file(REPO_BASE_PATH) != 0) {
           printf("[!] Failed to launch K-Stuff-lite ELF\n");
-          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", KSTUFF_LITE_ELF_PATH);
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;
         }
         //install_syscall_hooks();
@@ -466,9 +466,9 @@ int main(void)
         printf("[+] Uninstalling hook\n");
         uninstall_hook(HOOK_CORE, cave);
         sleep(3);
-        if(launch_elf_from_file(KSTUFF_LITE_ELF_PATH) != 0) {
+        if(launch_elf_from_file(REPO_BASE_PATH) != 0) {
           printf("[!] Failed to launch K-Stuff-lite ELF\n");
-          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", KSTUFF_LITE_ELF_PATH);
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;
         }
         //install_syscall_hooks();

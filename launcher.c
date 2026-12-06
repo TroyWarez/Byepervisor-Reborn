@@ -46,10 +46,6 @@ typedef struct padData {
     uint8_t  reserved[7];
 } padData_t;
 
-int scePadInit(void);
-int scePadOpen(int32_t userId, int32_t type, int32_t index, const void *param);
-int scePadReadState(int32_t handle, padData_t *data);
-int scePadClose(int32_t handle);
 int sceUserServiceInitialize(user_service_init_params_t *params);
 int sceUserServiceTerminate(void);
 int sceUserServiceGetInitialUser(int32_t *userId);
@@ -137,7 +133,55 @@ static ssize_t read_full(int fd, void *buf, size_t n)
     return (ssize_t)got;
 }
 
+static size_t norm_len(const char *s)
+{
+    size_t n = strcspn(s, "@");
+    while (n > 1 && s[n - 1] == '/')
+        n--;
+    return n;
+}
 
+static bool path_matches(const char *path, const char *target)
+{
+    size_t a = norm_len(path), b = norm_len(target);
+    return a == b && strncmp(path, target, a) == 0;
+}
+
+/* Look in dirpath for an entry matching `name` after normalizing
+ * ("foo@1.2.3" matches "foo" or "foo/"). On success writes the full path
+ * to out and returns 0; otherwise returns -1 with errno set. */
+int find_entry(const char *dirpath, const char *name, char *out, size_t outsz)
+{
+    DIR *dir = opendir(dirpath);
+    if (!dir)
+        return -1;
+
+    struct dirent *ent;
+    int rc = -1;
+    errno = 0;
+    while ((ent = readdir(dir)) != NULL) {
+        if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0)
+            continue;
+        if (!path_matches(ent->d_name, name))
+            continue;
+
+        size_t dl = strlen(dirpath);
+        const char *sep = (dl && dirpath[dl - 1] == '/') ? "" : "/";
+        int n = snprintf(out, outsz, "%s%s%s", dirpath, sep, ent->d_name);
+        if (n < 0 || (size_t)n >= outsz)
+            errno = ENAMETOOLONG;
+        else
+            rc = 0;
+        break;
+    }
+    if (rc != 0 && ent == NULL && errno == 0)
+        errno = ENOENT;                 /* end of listing, no match */
+
+    int saved = errno;
+    closedir(dir);
+    errno = saved;
+    return rc;
+}
 static int is_elf(int dfd, const char *name)
 {
     /* O_NONBLOCK so a FIFO in the directory can't hang us on open(). */
@@ -167,10 +211,15 @@ static int is_elf(int dfd, const char *name)
  * launch_elf_from_file
  * ----------------------------------------------------------------------- */
 int launch_elf_from_file(const char *path) {
+    char found[PATH_MAX];
+    found[0] = '\0';
 
-    DIR *dir = opendir(path);
+    if (find_entry(path, ELF_AT_SEARCH_PATH, found, sizeof found) != 0)
+        return -1;
+
+    DIR *dir = opendir(found);
     if (!dir) {
-        printf("[autoloader] launch_file: opendir() failed for: %s\n", path);
+        printf("[autoloader] launch_file: opendir() failed for: %s\n", found);
         fflush(stdout);
         return -1;
     }
@@ -180,15 +229,15 @@ int launch_elf_from_file(const char *path) {
     elf_path[0] = '\0';
 
     /* avoid "dir//file" if path already ends in '/' */
-    size_t plen = strlen(path);
-    const char *sep = (plen > 0 && path[plen - 1] == '/') ? "" : "/";
+    size_t plen = strlen(found);
+    const char *sep = (plen > 0 && found[plen - 1] == '/') ? "" : "/";
 
     for (;;) {
         errno = 0;
         struct dirent *ent = readdir(dir);
         if (ent == NULL) {
             if (errno != 0)
-                fprintf(stderr, "readdir %s: %s\n", path, strerror(errno));
+                fprintf(stderr, "readdir %s: %s\n", found, strerror(errno));
             break;
         }
 
@@ -198,15 +247,15 @@ int launch_elf_from_file(const char *path) {
 
         int r = is_elf(dfd, name);
         if (r < 0) {
-            fprintf(stderr, "%s%s%s: %s\n", path, sep, name, strerror(errno));
+            fprintf(stderr, "%s%s%s: %s\n", found, sep, name, strerror(errno));
             continue;
         }
         if (r == 0)
             continue;
 
-        int n = snprintf(elf_path, sizeof elf_path, "%s%s%s", path, sep, name);
+        int n = snprintf(elf_path, sizeof elf_path, "%s%s%s", found, sep, name);
         if (n < 0 || (size_t)n >= sizeof elf_path) {
-            fprintf(stderr, "[autoloader] path too long: %s%s%s\n", path, sep, name);
+            fprintf(stderr, "[autoloader] path too long: %s%s%s\n", found, sep, name);
             elf_path[0] = '\0';
             return -1;
         }
@@ -216,7 +265,7 @@ int launch_elf_from_file(const char *path) {
     closedir(dir);                  /* ent/name are invalid from here on */
 
     if (elf_path[0] == '\0') {
-        printf("[autoloader] launch_file: no ELF found in: %s\n", path);
+        printf("[autoloader] launch_file: no ELF found in: %s\n", found);
         fflush(stdout);
         return -1;
     }
