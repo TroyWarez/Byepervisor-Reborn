@@ -412,10 +412,18 @@ int main(void)
         sleep(3);
         if(launch_elf_from_file(KSTUFF_LITE_ELF_PATH) != 0) {
           printf("[!] Failed to launch K-Stuff-lite ELF\n");
-          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '/data/pldmgr/payloads/kstuff-lite/'\nDoes the file exist?");
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", KSTUFF_LITE_ELF_PATH);
           return -1;
         }
         //install_syscall_hooks();
+        #ifdef BIG_APP_TITLE_ID
+        sleep(3);
+            int status = launchBigApp(BIG_APP_TITLE_ID);
+            if( status != 0) {
+              notifyf("[+] Failed to launch \"%s\"\n Returned status: %d", BIG_APP_TITLE_ID, status);
+              return -1;
+            }
+        #endif
         notifyf("K-Stuff-lite launched, enjoy!\n");
         return 0;
       } else if (entered != 0) {
@@ -460,10 +468,18 @@ int main(void)
         sleep(3);
         if(launch_elf_from_file(KSTUFF_LITE_ELF_PATH) != 0) {
           printf("[!] Failed to launch K-Stuff-lite ELF\n");
-          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '/data/pldmgr/payloads/kstuff-lite/'\nDoes the file exist?");
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", KSTUFF_LITE_ELF_PATH);
           return -1;
         }
         //install_syscall_hooks();
+        #ifdef BIG_APP_TITLE_ID
+        sleep(3);
+        int status = launchBigApp(BIG_APP_TITLE_ID);
+        if( status != 0) {
+              notifyf("[+] Failed to launch \"%s\"\n Returned status: %d", BIG_APP_TITLE_ID, status);
+            return -1;
+        }
+        #endif
         notifyf("K-Stuff-lite launched, enjoy!\n");
         return 0;
       }
