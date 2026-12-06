@@ -28,14 +28,14 @@ ELF := GoldHEN-Plugin-Patcher.elf
 PAYLOAD_DIR := break_hv_payload
 PAYLOAD_HDR := $(PAYLOAD_DIR)/break_hv.h
 
-CFLAGS := -Wall -Werror -Wno-unused-function -Wno-unused-const-variable -g -I./include -lSceSystemService -lSceUserService -lSceNetCtl -lpthread
+CFLAGS := -Wall -Werror -Wno-unused-function -Wno-unused-const-variable -g -I./include -lSceUserService -lSceAppInstUtil -lScePad -lSceSystemService -lSceUserService -lSceNetCtl -lpthread
 
 all: $(ELF)
 
 $(PAYLOAD_HDR): $(PAYLOAD_DIR)/break_hv.c $(PAYLOAD_DIR)/entry.S $(PAYLOAD_DIR)/link.ld
 	sh $(PAYLOAD_DIR)/build.sh
 
-$(ELF): $(PAYLOAD_HDR) main.c kdlsym.c khook.c resume_hook_1140.c paging.c util.c launcher.c hooks.c
+$(ELF): $(PAYLOAD_HDR) main.c kdlsym.c khook.c resume_hook_1140.c paging.c util.c launcher.c
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
 clean:

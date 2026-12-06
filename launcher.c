@@ -12,10 +12,49 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <stdbool.h>
 #include <unistd.h>
 
 static const unsigned char ELF_MAGIC[4] = { 0x7f, 'E', 'L', 'F' };
 
+#define SCE_USER_SERVICE_MAX_LOGIN_USERS 4
+#define SCE_USER_SERVICE_USER_ID_INVALID -1
+
+typedef struct app_launch_ctx {
+  uint32_t structsize;
+  uint32_t user_id;
+  uint32_t app_opt;
+  uint64_t crash_report;
+  uint32_t check_flag;
+} app_launch_ctx_t;
+
+typedef struct user_service_init_params {
+	uint32_t priority;
+} user_service_init_params_t;
+
+typedef struct padData {
+    uint32_t buttons;
+    uint8_t  leftStick[2];
+    uint8_t  rightStick[2];
+    uint8_t  analogButtons[2];
+    uint8_t  padding[2];
+    float    orientation[4];
+    float    acceleration[3];
+    float    angularVelocity[3];
+    uint8_t  touchData[0x18];
+    bool     connected;
+    uint8_t  reserved[7];
+} padData_t;
+
+int scePadInit(void);
+int scePadOpen(int32_t userId, int32_t type, int32_t index, const void *param);
+int scePadReadState(int32_t handle, padData_t *data);
+int scePadClose(int32_t handle);
+int sceUserServiceInitialize(user_service_init_params_t *params);
+int sceUserServiceTerminate(void);
+int sceUserServiceGetInitialUser(int32_t *userId);
+int sceUserServiceGetForegroundUser(int32_t *userId);
+int sceSystemServiceLaunchApp(const char* title_id, const char** argv, app_launch_ctx_t* ctx);
 /* -----------------------------------------------------------------------
  * Internal: open a TCP connection to 127.0.0.1:ELFLDR_PORT
  * Returns the connected socket fd on success, -1 on failure.
@@ -263,4 +302,33 @@ int launch_elf_from_memory(const uint8_t *data, size_t len) {
     fflush(stdout);
 
     return ret;
+}
+int launchBigApp(const char* title_id) {
+
+  user_service_init_params_t params = {.priority = 700};
+
+  if (sceUserServiceInitialize(&params) < 0) {
+    printf("[!] Failed to call sceUserServiceInitialize()!\n");
+    return -1;
+  }
+    int32_t userId = -1;
+    if (sceUserServiceGetInitialUser(&userId) < 0 || userId <= 0) {
+        sceUserServiceGetForegroundUser(&userId);
+    }
+
+  app_launch_ctx_t ctx = {0};
+  ctx.structsize = sizeof(app_launch_ctx_t);
+  ctx.user_id = userId;
+  ctx.app_opt = 0; // Default options
+  ctx.crash_report = 0; // No crash report
+  ctx.check_flag = 0; // No special checks
+
+  if (sceSystemServiceLaunchApp(title_id, NULL, &ctx) == -1) {
+    printf("[!] Failed to launch app with title ID: %s\n", title_id);
+    return -3;
+  }
+
+  printf("[+] Successfully launched app with title ID: %s\n", title_id);
+  sceUserServiceTerminate();
+  return 0;
 }

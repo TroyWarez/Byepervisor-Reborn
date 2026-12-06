@@ -1,4 +1,3 @@
-#include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -12,6 +11,7 @@
 #include "kdlsym.h"
 #include "khook.h"
 #include "resume_hook_1140.h"
+//#include "hooks.h"
 #include "util.h"
 #include "paging.h"
 #include "launcher.h"
@@ -270,7 +270,15 @@ int main(void)
 #define DEBUG_MP_STARTUP_PAYLOAD 0
 #if DEBUG_MP_STARTUP_PAYLOAD == 0
   if (kread64(oracle) != 0) {
-    notifyf("GoldHEN Plugin Patcher has already patched the system!\n", soc_id);
+    //notifyf("GoldHEN Plugin Patcher has already patched the system!\n", soc_id);
+    //install_syscall_hooks();
+#ifdef BIG_APP_TITLE_ID
+    int status = launchBigApp(BIG_APP_TITLE_ID);
+    if( status != 0) {
+      notifyf("[+] Failed to launch \"%s\"\n Returned status: %d", BIG_APP_TITLE_ID, status);
+      return -1;
+    }
+#endif
     return 0;
   }
 #endif
@@ -407,7 +415,8 @@ int main(void)
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '/data/pldmgr/payloads/kstuff-lite/'\nDoes the file exist?");
           return -1;
         }
-        notifyf("GoldHEN Plugin Patcher\nK-Stuff-lite launched, enjoy!\n");
+        //install_syscall_hooks();
+        notifyf("K-Stuff-lite launched, enjoy!\n");
         return 0;
       } else if (entered != 0) {
         printf("[!] AP payload partial: entered=0x%lx done=0x%lx\n",
@@ -454,7 +463,8 @@ int main(void)
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '/data/pldmgr/payloads/kstuff-lite/'\nDoes the file exist?");
           return -1;
         }
-        notifyf("GoldHEN Plugin Patcher\nK-Stuff-lite launched, enjoy!\n");
+        //install_syscall_hooks();
+        notifyf("K-Stuff-lite launched, enjoy!\n");
         return 0;
       }
 
