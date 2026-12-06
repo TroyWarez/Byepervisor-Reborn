@@ -1,5 +1,5 @@
 /*
- * resume_hook_1140.c — Self-contained resume hook for FW 11.40.
+ * resume_hook_11X0.c — Self-contained resume hook for FW 11.40.
  *
  * Modeled on resume_hook_1160.c but uses only the 16 gadgets available
  * for 11.40, avoiding POP_R8, STORE_RCX_R8, OR_RCX_EAX, ST_RCX_RDX,
@@ -15,7 +15,7 @@
 
 #include <ps5/kernel.h>
 
-#include "resume_hook_1140.h"
+#include "resume_hook_11X0.h"
 #include "kdlsym.h"
 #include "khook.h"
 #include "util.h"
@@ -347,12 +347,12 @@ resumed:
 /*  Public API                                                         */
 /* ------------------------------------------------------------------ */
 
-int resume_hook_1140_is_armed(uint64_t cave)
+int resume_hook_11X0_is_armed(uint64_t cave)
 {
   return kread64(cave + SAVE_OFF + SAVE_STATE) == STATE_ARMED;
 }
 
-int resume_hook_1140_arm(uint64_t cave, uint64_t cr3,
+int resume_hook_11X0_arm(uint64_t cave, uint64_t cr3,
                          uint64_t hv_base_pa,
                          const uint8_t *payload, size_t payload_len)
 {
@@ -369,10 +369,10 @@ int resume_hook_1140_arm(uint64_t cave, uint64_t cr3,
   uint8_t verify[0x400], staged[AP_COPY_SIZE];
   int bad = 0;
 
-  if (((kernel_get_fw_version() & RESUME_11X0_FW_MASK) != RESUME_1140_FW_MATCH &&
+  if (((kernel_get_fw_version() & RESUME_11X0_FW_MASK) != RESUME_11X0_FW_MATCH &&
       (kernel_get_fw_version() & RESUME_11X0_FW_MASK) != RESUME_1100_FW_MATCH) ||
       !payload || !payload_len || payload_len > sizeof(staged) ||
-      resume_hook_1140_is_armed(cave))
+      resume_hook_11X0_is_armed(cave))
     return -1;
 
   saved_gate_lo = kread64(db_gate);
@@ -499,7 +499,7 @@ int resume_hook_1140_arm(uint64_t cave, uint64_t cr3,
   return 0;
 }
 
-int resume_hook_1140_cleanup(uint64_t cave)
+int resume_hook_11X0_cleanup(uint64_t cave)
 {
   uint64_t tss_base = kdlsym(KERNEL_SYM_COMMON_TSS);
   uint64_t db_gate = kdlsym(KERNEL_SYM_IDT_ARRAY) + 16 * KH_VEC_DB;
@@ -508,7 +508,7 @@ int resume_hook_1140_cleanup(uint64_t cave)
   uint64_t saved_gate_lo, saved_gate_hi;
   int bad;
 
-  if (!resume_hook_1140_is_armed(cave))
+  if (!resume_hook_11X0_is_armed(cave))
     return -1;
   saved_gate_lo = kread64(save + SAVE_GATE_LO);
   saved_gate_hi = kread64(save + SAVE_GATE_HI);

@@ -319,7 +319,7 @@ int main(void)
 
 #else // !KHOOK_TEST
 
-  int use_isolated = ((fw & 0xFFFF0000) == 0x11400000 || (fw & 0xFFFF0000) == 0x11000000);
+  int use_isolated = ((fw & 0xFFFF0000) == 0x11000000);
 
   // Make the physical region executable in guest page tables
   kernel_pmap   = kdlsym(KERNEL_SYM_PMAP_STORE);

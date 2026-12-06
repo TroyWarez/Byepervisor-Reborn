@@ -10,7 +10,7 @@
 #define VMCB_GUEST_CR3     0x550
 #define VMCB_GUEST_RIP     0x578
 
-/* AP payload mode tag and result markers (contract with resume_hook_1140.c). */
+/* AP payload mode tag and result markers (contract with resume_hook_11X0.c). */
 #define AP_MODE_1160 0x313631312D504142ULL /* "BAP-1161" */
 #define MARK_ENTERED 0x454E544552454431ULL /* "ENTERED1" */
 #define MARK_DONE    0x444F4E452D415031ULL /* "DONE-AP1" */
