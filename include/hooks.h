@@ -137,7 +137,6 @@ int sys_kern_rw(struct thread *td, struct sys_kern_rw_args *uap);
 // custom syscall 112
 #define SYS_CONSOLE_CMD_REBOOT 1
 #define SYS_CONSOLE_CMD_PRINT 2
-#define SYS_CONSOLE_CMD_JAILBREAK 3
 struct sys_console_cmd_args {
   uint64_t cmd;
   void *data;

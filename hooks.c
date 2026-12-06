@@ -19,23 +19,23 @@
 
 #include "../../installer/include/path.h"
 
-extern char *(*strstr)(const char *haystack, const char *needle)PAYLOAD_BSS;
-extern void *(*memcpy)(void *dst, const void *src, size_t len)PAYLOAD_BSS;
-extern void *(*memset)(void *s, int c, size_t n)PAYLOAD_BSS;
-extern int (*printf)(const char *fmt, ...) PAYLOAD_BSS;
+extern char *(*strstr)(const char *haystack, const char *needle);
+extern void *(*memcpy)(void *dst, const void *src, size_t len);
+extern void *(*memset)(void *s, int c, size_t n);
+extern int (*printf)(const char *fmt, ...);
 
-extern struct vmspace *(*vmspace_acquire_ref)(struct proc *p)PAYLOAD_BSS;
-extern void (*vmspace_free)(struct vmspace *vm) PAYLOAD_BSS;
-extern void (*vm_map_lock_read)(struct vm_map *map) PAYLOAD_BSS;
-extern void (*vm_map_unlock_read)(struct vm_map *map) PAYLOAD_BSS;
-extern int (*vm_map_lookup_entry)(struct vm_map *map, uint64_t address, struct vm_map_entry **entries) PAYLOAD_BSS;
-extern int (*proc_rwmem)(struct proc *p, struct uio *uio) PAYLOAD_BSS;
+extern struct vmspace *(*vmspace_acquire_ref)(struct proc *p);
+extern void (*vmspace_free)(struct vmspace *vm);
+extern void (*vm_map_lock_read)(struct vm_map *map);
+extern void (*vm_map_unlock_read)(struct vm_map *map);
+extern int (*vm_map_lookup_entry)(struct vm_map *map, uint64_t address, struct vm_map_entry **entries);
+extern int (*proc_rwmem)(struct proc *p, struct uio *uio);
 
-extern struct proc **ALLPROC PAYLOAD_BSS;
-extern struct sysent *SYSENT PAYLOAD_BSS;
+extern struct proc **ALLPROC;
+extern struct sysent *SYSENT;
 
-extern int (*sys_dynlib_load_prx)(void *param_1, void *param_2) PAYLOAD_BSS;
-extern int (*sys_dynlib_dlsym)(void *param_1, void *param_2) PAYLOAD_BSS;
+extern int (*sys_dynlib_load_prx)(void *param_1, void *param_2);
+extern int (*sys_dynlib_dlsym)(void *param_1, void *param_2);
 
 extern int proc_get_vm_map(struct proc *p, struct proc_vm_map_entry **entries, size_t *num_entries) ;
 
@@ -316,77 +316,6 @@ int sys_dynlib_load_prx_hook(struct thread *td, struct dynlib_load_prx_args *arg
     printf("%s init env 0x%lx plugin load 0x%lx\n", titleid, init_env_ptr, plugin_load_ptr);
   }
   return r;
-}
-
-struct sys_jailbreak_ucred {
-  uint32_t useless1;
-  uint32_t cr_uid;
-  uint32_t cr_ruid;
-  uint32_t useless2;
-  uint32_t useless3;
-  uint32_t cr_rgid;
-  uint32_t useless4;
-  void *useless5;
-  void *useless6;
-  void *cr_prison;
-  void *useless7;
-  uint32_t useless8;
-  void *useless9[2];
-  void *useless10;
-  char auditinfo_addr[184];
-  uint32_t *cr_groups;
-  uint32_t useless12;
-};
-
-struct sys_jailbreak_filedesc {
-  void *useless1[3];
-  void *fd_rdir;
-  void *fd_jdir;
-};
-
-void *sys_jailbreak(struct thread *td) {
-  struct sys_jailbreak_ucred *cred = (struct sys_jailbreak_ucred *)td->td_proc->p_ucred;
-  struct sys_jailbreak_filedesc *fd = (struct sys_jailbreak_filedesc *)td->td_proc->p_fd;
-
-  void *td_ucred = *(void **)(((char *)td) + 304); // p_ucred == td_ucred
-
-  const uint64_t kernel_ptr = getkernbase(fw_offsets->XFAST_SYSCALL_addr);
-  void **got_prison0 = (void **)((uint8_t *)kernel_ptr + fw_offsets->PRISON0_addr);
-  void **got_rootvnode = (void **)((uint8_t *)kernel_ptr + fw_offsets->ROOTVNODE_addr);
-
-  cred->cr_uid = 0;
-  cred->cr_ruid = 0;
-  cred->cr_rgid = 0;
-  cred->cr_groups[0] = 0;
-  cred->cr_prison = *got_prison0;
-  fd->fd_rdir = fd->fd_jdir = *got_rootvnode;
-
-  // sceSblACMgrIsSystemUcred
-  uint64_t *sonyCred = (uint64_t *)(((char *)td_ucred) + 96);
-  *sonyCred = 0xFFFFFFFFFFFFFFFFULL;
-
-  // sceSblACMgrGetDeviceAccessType
-  uint64_t *sceProcType = (uint64_t *)(((char *)td_ucred) + 88);
-  *sceProcType = 0x3801000000000013; // Max access
-
-  // sceSblACMgrHasSceProcessCapability
-  uint64_t *sceProcCap = (uint64_t *)(((char *)td_ucred) + 104);
-  *sceProcCap = 0xFFFFFFFFFFFFFFFFULL; // Sce Process
-
-  return 0;
-}
-
-void install_nobd_syscall_hooks(void) {
-  uint64_t flags, cr0;
-
-  cr0 = readCr0();
-  writeCr0(cr0 & ~X86_CR0_WP);
-  flags = intr_disable();
-
-  install_syscall(9, sys_jailbreak);
-
-  intr_restore(flags);
-  writeCr0(cr0);
 }
 
 void install_syscall_hooks(void) {
