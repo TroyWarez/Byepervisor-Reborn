@@ -37,9 +37,9 @@ extern struct sysent *SYSENT PAYLOAD_BSS;
 extern int (*sys_dynlib_load_prx)(void *param_1, void *param_2) PAYLOAD_BSS;
 extern int (*sys_dynlib_dlsym)(void *param_1, void *param_2) PAYLOAD_BSS;
 
-extern int proc_get_vm_map(struct proc *p, struct proc_vm_map_entry **entries, size_t *num_entries) PAYLOAD_CODE;
+extern int proc_get_vm_map(struct proc *p, struct proc_vm_map_entry **entries, size_t *num_entries) ;
 
-PAYLOAD_CODE int sys_proc_list(struct thread *td, struct sys_proc_list_args *uap) {
+int sys_proc_list(struct thread *td, struct sys_proc_list_args *uap) {
   struct proc *p;
   int num;
   int r;
@@ -80,7 +80,7 @@ finish:
   return r;
 }
 
-PAYLOAD_CODE struct proc *proc_find_by_pid(int pid) {
+struct proc *proc_find_by_pid(int pid) {
   struct proc *p;
 
   p = *ALLPROC;
@@ -93,7 +93,7 @@ PAYLOAD_CODE struct proc *proc_find_by_pid(int pid) {
   return NULL;
 }
 
-PAYLOAD_CODE int proc_rw_mem(struct proc *p, void *ptr, uint64_t size, void *data, uint64_t *n, int write) {
+int proc_rw_mem(struct proc *p, void *ptr, uint64_t size, void *data, uint64_t *n, int write) {
   struct thread *td = curthread();
   struct iovec iov;
   struct uio uio;
@@ -133,7 +133,7 @@ PAYLOAD_CODE int proc_rw_mem(struct proc *p, void *ptr, uint64_t size, void *dat
   return r;
 }
 
-PAYLOAD_CODE int sys_proc_rw(struct thread *td, struct sys_proc_rw_args *uap) {
+int sys_proc_rw(struct thread *td, struct sys_proc_rw_args *uap) {
   struct proc *p;
   int r;
 
@@ -148,7 +148,7 @@ PAYLOAD_CODE int sys_proc_rw(struct thread *td, struct sys_proc_rw_args *uap) {
   return r;
 }
 
-PAYLOAD_CODE void install_syscall(uint32_t n, void *func) {
+void install_syscall(uint32_t n, void *func) {
   struct sysent *p = &SYSENT[n];
   memset(p, '\0', sizeof(struct sysent));
   p->sy_narg = 8;
@@ -156,7 +156,7 @@ PAYLOAD_CODE void install_syscall(uint32_t n, void *func) {
   p->sy_thrcnt = 1;
 }
 
-PAYLOAD_CODE void *get_syscall(uint64_t n) {
+void *get_syscall(uint64_t n) {
   struct sysent *p = &SYSENT[n];
   return p->sy_call;
 }
@@ -190,7 +190,7 @@ int sys_proc_thrinfo_handle(struct proc *p, struct sys_proc_thrinfo_args *args) 
   return 1;
 }
 
-PAYLOAD_CODE int sys_proc_vm_map_handle(struct proc *p, struct sys_proc_vm_map_args *args) {
+int sys_proc_vm_map_handle(struct proc *p, struct sys_proc_vm_map_args *args) {
   struct vm_map_entry *entry = NULL;
 
   struct vmspace *vm = vmspace_acquire_ref(p);
@@ -236,7 +236,7 @@ PAYLOAD_CODE int sys_proc_vm_map_handle(struct proc *p, struct sys_proc_vm_map_a
   return 0;
 }
 
-PAYLOAD_CODE int sys_proc_cmd(struct thread *td, struct sys_proc_cmd_args *uap) {
+int sys_proc_cmd(struct thread *td, struct sys_proc_cmd_args *uap) {
   struct proc *p;
   int r;
 
@@ -260,7 +260,7 @@ finish:
   return r;
 }
 
-PAYLOAD_CODE static int dlsym_wrap(struct thread *td, int module, const char *sym, uintptr_t *out) {
+static int dlsym_wrap(struct thread *td, int module, const char *sym, uintptr_t *out) {
   struct dynlib_dlsym_args dlsym_args = {};
   dlsym_args.module = module;
   dlsym_args.symbol = sym;
@@ -268,7 +268,7 @@ PAYLOAD_CODE static int dlsym_wrap(struct thread *td, int module, const char *sy
   return sys_dynlib_dlsym(td, &dlsym_args);
 }
 
-PAYLOAD_CODE int sys_dynlib_load_prx_hook(struct thread *td, struct dynlib_load_prx_args *args) {
+int sys_dynlib_load_prx_hook(struct thread *td, struct dynlib_load_prx_args *args) {
   const int r = sys_dynlib_load_prx(td, args);
   // https://github.com/OpenOrbis/mira-project/blob/d8cc5790f08f93267354c2370eb3879edba0aa98/kernel/src/Plugins/Substitute/Substitute.cpp#L1003
   const char *titleid = td->td_proc->titleid;
@@ -344,7 +344,7 @@ struct sys_jailbreak_filedesc {
   void *fd_jdir;
 };
 
-PAYLOAD_CODE void *sys_jailbreak(struct thread *td) {
+void *sys_jailbreak(struct thread *td) {
   struct sys_jailbreak_ucred *cred = (struct sys_jailbreak_ucred *)td->td_proc->p_ucred;
   struct sys_jailbreak_filedesc *fd = (struct sys_jailbreak_filedesc *)td->td_proc->p_fd;
 
@@ -376,7 +376,7 @@ PAYLOAD_CODE void *sys_jailbreak(struct thread *td) {
   return 0;
 }
 
-PAYLOAD_CODE void install_nobd_syscall_hooks(void) {
+void install_nobd_syscall_hooks(void) {
   uint64_t flags, cr0;
 
   cr0 = readCr0();
@@ -389,7 +389,7 @@ PAYLOAD_CODE void install_nobd_syscall_hooks(void) {
   writeCr0(cr0);
 }
 
-PAYLOAD_CODE void install_syscall_hooks(void) {
+void install_syscall_hooks(void) {
   uint64_t flags, cr0;
 
   cr0 = readCr0();
