@@ -11,7 +11,7 @@
 #include "kdlsym.h"
 #include "khook.h"
 #include "resume_hook_11X0.h"
-//#include "hooks.h"
+#include "hooks.h"
 #include "util.h"
 #include "paging.h"
 #include "launcher.h"
@@ -209,8 +209,12 @@ int main(void)
 #define DEBUG_MP_STARTUP_PAYLOAD 0
 #if DEBUG_MP_STARTUP_PAYLOAD == 0
   if (kread64(oracle) != 0) {
-    //notifyf("GoldHEN Plugin Patcher has already patched the system!\n", soc_id);
-    //install_syscall_hooks();
+    notifyf("GoldHEN Plugin Patcher has already patched the system!\n", soc_id);
+    
+    if(install_syscall_hooks() < 0) {
+      notifyf("[ERROR] Failed to install syscall hooks\n");
+      return -1;
+    }
 #ifdef BIG_APP_TITLE_ID
     int status = launchBigApp(BIG_APP_TITLE_ID);
     if( status != 0) {

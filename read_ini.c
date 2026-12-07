@@ -1,13 +1,28 @@
 /*
- * ini_read.c - read a value from an .ini file and compare it with a string
+ * ini_read.c - load an entire .ini file into static memory (no malloc),
+ *              list every key, compare values and use path settings
+ *
+ * Needs ini.h in the same folder.
  *
  * Build:  gcc -Wall -Wextra -o ini_read ini_read.c
  * Run:    ./ini_read config.ini
  */
 
+#include "ini.h"
+
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
+
+/* Longest line we accept: a full key and value plus " = " and quotes. */
+#define INI_MAX_LINE (INI_MAX_KEY + INI_MAX_VALUE + 64)
+
+/* ---- Static storage ------------------------------------------------- */
+static ini_entry g_entries[INI_MAX_ENTRIES];
+static int       g_count      = 0;
+static int       g_error_line = 0;
+
+/* ---- Helpers -------------------------------------------------------- */
 
 /* Remove leading and trailing whitespace (including \r from Windows files).
  * Returns a pointer into the same buffer. */
@@ -41,86 +56,171 @@ static char *unquote(char *s)
     return s;
 }
 
-/*
- * Look up `key` inside `[section]` of the .ini file at `path`.
- * Copies the value into `out` (at most out_size - 1 chars).
- * Returns 1 if found, 0 if not found or the file could not be opened.
- */
-int get_ini_value(const char *path, const char *section, const char *key,
-                  char *out, size_t out_size)
+/* Copy src into dst only if it fits completely.
+ * Returns 1 on success, 0 if it would be truncated. */
+static int copy_str(char *dst, size_t dst_size, const char *src)
 {
-    FILE *fp = fopen(path, "r");
-    char line[1024];
-    int in_section = 0;
+    size_t len = strlen(src);
 
-    if (fp == NULL)
+    if (len >= dst_size)
         return 0;
 
-    while (fgets(line, sizeof line, fp) != NULL) {
-        char *p = trim(line);
+    memcpy(dst, src, len + 1);
+    return 1;
+}
 
-        /* Skip blank lines and comments */
+static ini_entry *find_entry(const char *section, const char *key)
+{
+    int i;
+
+    for (i = 0; i < g_count; i++) {
+        if (strcmp(g_entries[i].section, section) == 0 &&
+            strcmp(g_entries[i].key, key) == 0)
+            return &g_entries[i];
+    }
+    return NULL;
+}
+
+/* ---- Public API ----------------------------------------------------- */
+
+int ini_load(const char *path)
+{
+    FILE *fp;
+    char line[INI_MAX_LINE];
+    char section[INI_MAX_SECTION] = "";
+    int line_no = 0;
+    int err = 0;
+
+    g_count = 0;
+    g_error_line = 0;
+
+    fp = fopen(path, "r");
+    if (fp == NULL)
+        return INI_ERR_OPEN;
+
+    while (fgets(line, sizeof line, fp) != NULL) {
+        size_t len = strlen(line);
+        char *p;
+
+        line_no++;
+
+        /* Line filled the whole buffer without a newline: it's too long,
+         * unless the very next char is the newline or end of file. */
+        if (len == sizeof line - 1 && line[len - 1] != '\n') {
+            int c = fgetc(fp);
+            if (c != EOF && c != '\n') {
+                err = INI_ERR_TOO_LONG;
+                goto fail;
+            }
+        }
+
+        p = line;
+
+        /* Skip a UTF-8 BOM (some Windows editors add one) */
+        if (line_no == 1 && memcmp(p, "\xEF\xBB\xBF", 3) == 0)
+            p += 3;
+
+        p = trim(p);
+
+        /* Blank line or comment */
         if (*p == '\0' || *p == ';' || *p == '#')
             continue;
 
         /* Section header: [name] */
         if (*p == '[') {
             char *close = strchr(p, ']');
-            if (close != NULL) {
-                *close = '\0';
-                in_section = (strcmp(trim(p + 1), section) == 0);
+
+            if (close == NULL) {
+                err = INI_ERR_SYNTAX;
+                goto fail;
+            }
+            *close = '\0';
+            if (!copy_str(section, sizeof section, trim(p + 1))) {
+                err = INI_ERR_TOO_LONG;
+                goto fail;
             }
             continue;
         }
 
-        if (!in_section)
-            continue;
-
         /* key = value */
-        char *eq = strchr(p, '=');
-        if (eq == NULL)
-            continue;
+        {
+            char *eq = strchr(p, '=');
+            char *key;
+            char *value;
+            ini_entry *e;
 
-        *eq = '\0';
-        if (strcmp(trim(p), key) == 0) {
-            char *value = unquote(trim(eq + 1));
-            snprintf(out, out_size, "%s", value);
-            fclose(fp);
-            return 1;
+            if (eq == NULL) {
+                err = INI_ERR_SYNTAX;
+                goto fail;
+            }
+
+            *eq = '\0';
+            key = trim(p);
+            value = unquote(trim(eq + 1));
+
+            if (*key == '\0') {
+                err = INI_ERR_SYNTAX;
+                goto fail;
+            }
+            if (strlen(key) >= INI_MAX_KEY || strlen(value) >= INI_MAX_VALUE) {
+                err = INI_ERR_TOO_LONG;
+                goto fail;
+            }
+
+            /* Same key again in the same section: overwrite (last wins) */
+            e = find_entry(section, key);
+            if (e == NULL) {
+                if (g_count >= INI_MAX_ENTRIES) {
+                    err = INI_ERR_FULL;
+                    goto fail;
+                }
+                e = &g_entries[g_count++];
+                copy_str(e->section, sizeof e->section, section);
+                copy_str(e->key, sizeof e->key, key);
+            }
+            copy_str(e->value, sizeof e->value, value);
         }
     }
 
     fclose(fp);
-    return 0;
+    return g_count;
+
+fail:
+    g_error_line = line_no;
+    fclose(fp);
+    return err;
 }
 
-int main(int argc, char *argv[])
+const char *ini_get(const char *section, const char *key)
 {
-    const char *file = (argc > 1) ? argv[1] : "config.ini";
-    char mode[256];
-    char app_ver[256];
-    char deploy_ver[256];
+    const ini_entry *e = find_entry(section, key);
+    return (e != NULL) ? e->value : NULL;
+}
 
-    /* 1. Compare a value with a fixed string */
-    if (!get_ini_value(file, "deploy", "mode", mode, sizeof mode)) {
-        fprintf(stderr, "Key [deploy] mode not found in %s\n", file);
-        return 1;
+int ini_count(void)
+{
+    return g_count;
+}
+
+const ini_entry *ini_entry_at(int index)
+{
+    if (index < 0 || index >= g_count)
+        return NULL;
+    return &g_entries[index];
+}
+
+int ini_error_line(void)
+{
+    return g_error_line;
+}
+
+const char *ini_strerror(int err)
+{
+    switch (err) {
+    case INI_ERR_OPEN:     return "cannot open file";
+    case INI_ERR_SYNTAX:   return "syntax error";
+    case INI_ERR_TOO_LONG: return "line, section, key or value too long";
+    case INI_ERR_FULL:     return "too many keys (raise INI_MAX_ENTRIES)";
+    default:               return (err >= 0) ? "no error" : "unknown error";
     }
-
-    if (strcmp(mode, "production") == 0)
-        printf("Running in production\n");
-    else
-        printf("Mode is: %s\n", mode);
-
-    /* 2. Compare two keys with each other */
-    if (get_ini_value(file, "app", "version", app_ver, sizeof app_ver) &&
-        get_ini_value(file, "deploy", "version", deploy_ver, sizeof deploy_ver)) {
-
-        if (strcmp(app_ver, deploy_ver) == 0)
-            printf("Versions match (%s)\n", app_ver);
-        else
-            printf("Mismatch: %s vs %s\n", app_ver, deploy_ver);
-    }
-
-    return 0;
 }

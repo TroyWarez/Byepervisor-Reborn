@@ -35,7 +35,7 @@ all: $(ELF)
 $(PAYLOAD_HDR): $(PAYLOAD_DIR)/break_hv.c $(PAYLOAD_DIR)/entry.S $(PAYLOAD_DIR)/link.ld
 	sh $(PAYLOAD_DIR)/build.sh
 
-$(ELF): $(PAYLOAD_HDR) main.c kdlsym.c khook.c resume_hook_11X0.c paging.c util.c launcher.c
+$(ELF): $(PAYLOAD_HDR) main.c kdlsym.c khook.c resume_hook_11X0.c paging.c util.c launcher.c read_ini.c hooks.c 
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
 clean:
