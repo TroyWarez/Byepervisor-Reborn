@@ -184,7 +184,7 @@ int main(void)
 
   if (kdlsym(KERNEL_SYM_HV_MP_STARTUP_CALL) == 0) {
     printf("[!] Undetected firmware, exiting!\n");
-    notifyf("[ERROR] GoldHEN Plugin Patcher\nFirmware is not supported :(\n");
+    notifyf("[ERROR]\nFirmware is not supported :(\n");
   }
 
   // The hypervisor loader's base physical address changes depending on if its a regular or a pro unit
@@ -192,11 +192,9 @@ int main(void)
   if (soc_id == 0x840fd0) {
     g_hv_base_pa = HV_LOADER_PA_PRO;
     printf("[+] Pro model detected, HV loader PA = 0x%lx\n", g_hv_base_pa);
-    notifyf("GoldHEN Plugin Patcher\nDetected pro model (0x%x)\n", soc_id);
   } else {
     g_hv_base_pa = HV_LOADER_PA_REGULAR;
     printf("[+] Regular model detected, HV loader PA = 0x%lx\n", g_hv_base_pa);
-    notifyf("GoldHEN Plugin Patcher\nDetected regular model (0x%x)\n", soc_id);
   }
 
   // We need system ucred to pin to core 0
@@ -352,7 +350,7 @@ int main(void)
         resume_hook_11X0_cleanup(cave);
         sleep(3);
         wait_for_elfldr();
-        if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_LITE_ELF_AT_SEARCH_PATH) != 0) {
+        if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_LITE_ELF_SEARCH_PATH) != 0) {
           printf("[!] Failed to launch K-Stuff-lite ELF\n");
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;
@@ -408,7 +406,7 @@ int main(void)
         uninstall_hook(HOOK_CORE, cave);
         sleep(3);
         wait_for_elfldr();
-        if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_LITE_ELF_AT_SEARCH_PATH) != 0) {
+        if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_LITE_ELF_SEARCH_PATH) != 0) {
           printf("[!] Failed to launch K-Stuff-lite ELF\n");
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;
