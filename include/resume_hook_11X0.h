@@ -1,0 +1,22 @@
+#ifndef RESUME_HOOK_11X0_H
+#define RESUME_HOOK_11X0_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define RESUME_11X0_FW_MASK    0xFFFF0000U
+#define RESUME_11X0_FW_MATCH   0x11400000U
+#define RESUME_1100_FW_MATCH   0x11000000U
+#define RESUME_11X0_STASH_OFF  0x3400ULL
+#define RESUME_11X0_ORACLE_OFF 0x440ULL
+
+#define RESUME_11X0_MARK_ENTERED 0x454E544552454431ULL /* "ENTERED1" */
+#define RESUME_11X0_MARK_DONE    0x444F4E452D415031ULL /* "DONE-AP1" */
+
+int resume_hook_11X0_is_armed(uint64_t cave);
+int resume_hook_11X0_arm(uint64_t cave, uint64_t cr3,
+                         uint64_t hv_base_pa,
+                         const uint8_t *payload, size_t payload_len);
+int resume_hook_11X0_cleanup(uint64_t cave);
+
+#endif
