@@ -407,22 +407,11 @@ int main(void)
         printf("[+] Uninstalling hook\n");
         uninstall_hook(HOOK_CORE, cave);
         sleep(3);
-              if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_LITE_ELF_AT_SEARCH_PATH) != 0) {
+        wait_for_elfldr();
+        if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_LITE_ELF_AT_SEARCH_PATH) != 0) {
           printf("[!] Failed to launch K-Stuff-lite ELF\n");
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;
-        }
-        sleep(1);
-                if(launch_elf_from_file(REPO_BASE_PATH, PS_PATCH_SYSTEM_ELF_AT_SEARCH_PATH) != 0) {
-          printf("[!] Failed to launch PS-Patch-System ELF\n");
-          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch PS-Patch-System ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
-          return -2;
-        }
-        sleep(1);
-                if(launch_elf_from_file(REPO_BASE_PATH, NEO_ENABLER_ELF_AT_SEARCH_PATH) != 0) {
-          printf("[!] Failed to launch NEO-Enabler ELF\n");
-          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch NEO-Enabler ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
-          return -3;
         }
         //install_syscall_hooks();
         #ifdef BIG_APP_TITLE_ID
