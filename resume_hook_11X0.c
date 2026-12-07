@@ -479,7 +479,7 @@ int resume_hook_11X0_arm(uint64_t cave, uint64_t cr3,
     return -9;
   }
 
-  printf("[11.40] resume hook: 16 isolated IST6 paths verified\n");
+  printf("[11.X0] resume hook: 16 isolated IST6 paths verified\n");
   arm_and_return(db_gate, gate_lo, arm_va + ARM_CTX_OFF,
                  arm_va + ARM_CONT_OFF + 6 * sizeof(uint64_t));
 
@@ -489,12 +489,12 @@ int resume_hook_11X0_arm(uint64_t cave, uint64_t cr3,
      so the handler chain fires on resume regardless of epilogue shape. */
   kwrite64(tss_ist_slot(tss_base, 0, 6), handler_va + TOP_OFF);
   if (kread64(tss_ist_slot(tss_base, 0, 6)) != handler_va + TOP_OFF) {
-    printf("[11.40] FATAL: IST6[CPU0] post-arm update failed\n");
+    printf("[11.X0] FATAL: IST6[CPU0] post-arm update failed\n");
     restore_ists(tss_base, saved_ist);
     kwrite64(save + SAVE_STATE, 0);
     return -11;
   }
-  printf("[11.40] IST6[CPU0] updated to handler chain\n");
+  printf("[11.X0] IST6[CPU0] updated to handler chain\n");
 
   return 0;
 }
