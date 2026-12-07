@@ -26,13 +26,6 @@ int launch_elf_from_file(const char *path, const char *elf_name);
 int launch_elf_from_memory(const uint8_t *data, size_t len);
 
 /**
- * Poll port 9021 until elfldr is ready to accept connections.
- * Tries ELFLDR_WAIT_RETRIES times with ELFLDR_WAIT_DELAY_US between each.
- * @return 0 if elfldr is ready, -1 if timed out.
- */
-int wait_for_elfldr(void);
-
-/**
  * Launch a big application by its title ID using the system service.
  * @param title_id  The title ID of the application to launch (e.g., "CUSA12345").
  * @return 0 on success, -1 on failure.
