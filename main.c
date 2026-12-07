@@ -10,7 +10,7 @@
 
 #include "kdlsym.h"
 #include "khook.h"
-#include "resume_hook_1140.h"
+#include "resume_hook_11X0.h"
 //#include "hooks.h"
 #include "util.h"
 #include "paging.h"
@@ -307,8 +307,8 @@ int main(void)
   if (use_isolated) {
     // Install isolated resume hook (avoids POP_R8/STORE_RCX_R8/OR_RCX_EAX)
     printf("[+] Installing resume hook (11.X0 isolated path)...\n");
-    if (!resume_hook_1140_is_armed(cave)) {
-      int r = resume_hook_1140_arm(cave, kernel_pm_cr3, g_hv_base_pa,
+    if (!resume_hook_11X0_is_armed(cave)) {
+      int r = resume_hook_11X0_arm(cave, kernel_pm_cr3, g_hv_base_pa,
                                    break_hv, break_hv_len);
       if (r) {
         printf("[!] Failed to install resume hook: %d\n", r);
@@ -330,8 +330,8 @@ int main(void)
 
       uint64_t entered = kread64(oracle);
       uint64_t done = kread64(oracle + 24);
-      if (entered == RESUME_1140_MARK_ENTERED && done == RESUME_1140_MARK_DONE) {
-        uint64_t stash = cave + RESUME_1140_STASH_OFF;
+      if (entered == RESUME_11X0_MARK_ENTERED && done == RESUME_11X0_MARK_DONE) {
+        uint64_t stash = cave + RESUME_11X0_STASH_OFF;
         uint64_t ap_error = kread64(stash);
         uint64_t written = kread64(stash + 0x40);
         uint64_t verified = kread64(stash + 0x48);
@@ -349,7 +349,7 @@ int main(void)
         }
 
         printf("[+] Cleaning up resume hook\n");
-        resume_hook_1140_cleanup(cave);
+        resume_hook_11X0_cleanup(cave);
         sleep(3);
         if(launch_elf_from_file(REPO_BASE_PATH) != 0) {
           printf("[!] Failed to launch K-Stuff-lite ELF\n");
