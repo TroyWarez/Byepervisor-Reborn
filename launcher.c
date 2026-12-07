@@ -210,11 +210,11 @@ static int is_elf(int dfd, const char *name)
 /* -----------------------------------------------------------------------
  * launch_elf_from_file
  * ----------------------------------------------------------------------- */
-int launch_elf_from_file(const char *path) {
+int launch_elf_from_file(const char *path, const char *elf_name) {
     char found[PATH_MAX];
     found[0] = '\0';
 
-    if (find_entry(path, ELF_AT_SEARCH_PATH, found, sizeof found) != 0)
+    if (find_entry(path, elf_name, found, sizeof found) != 0)
         return -1;
 
     DIR *dir = opendir(found);

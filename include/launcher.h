@@ -4,14 +4,17 @@
 #include <stdint.h>
 
 #define REPO_BASE_PATH "/data/pldmgr/payloads/repo"
-#define ELF_AT_SEARCH_PATH "kstuff-lite"
+#define KSTUFF_LITE_ELF_AT_SEARCH_PATH "kstuff-lite"
+#define PS_PATCH_SYSTEM_ELF_AT_SEARCH_PATH "ps-patch-system"
+#define NEO_ENABLER_ELF_AT_SEARCH_PATH "neoenabler"
 
 /**
  * Send an ELF file from the filesystem to the local elfldr socket (port 9021).
  * @param path  Full path to the .elf or .bin file.
+ * @param elf_name  Name of the ELF file to launch.
  * @return 0 on success, -1 on failure.
  */
-int launch_elf_from_file(const char *path);
+int launch_elf_from_file(const char *path, const char *elf_name);
 
 /**
  * Send an in-memory ELF buffer to the local elfldr socket (port 9021).
