@@ -1,11 +1,11 @@
 /*
- * ini_read.c - load an entire .ini file into static memory (no malloc),
- *              list every key, compare values and use path settings
+ * ini_read.c - load an entire .ini file into static memory (no malloc)
  *
- * Needs ini.h in the same folder.
+ * Handles both "key = value" lines and bare lines (like the plugin
+ * paths in a GoldHEN plugins.ini). Needs ini.h in the same folder.
  *
  * Build:  gcc -Wall -Wextra -o ini_read ini_read.c
- * Run:    ./ini_read config.ini
+ * Run:    ./ini_read plugins.ini CUSA02084
  */
 
 #include "ini.h"
@@ -142,33 +142,37 @@ int ini_load(const char *path)
             continue;
         }
 
-        /* key = value */
+        /* "key = value" line, or a bare value line such as a plugin path */
         {
             char *eq = strchr(p, '=');
             char *key;
             char *value;
-            ini_entry *e;
+            ini_entry *e = NULL;
 
-            if (eq == NULL) {
-                err = INI_ERR_SYNTAX;
-                goto fail;
+            if (eq != NULL) {
+                *eq = '\0';
+                key = trim(p);
+                value = unquote(trim(eq + 1));
+
+                if (*key == '\0') {          /* "= value" with no key */
+                    err = INI_ERR_SYNTAX;
+                    goto fail;
+                }
+            } else {
+                key = "";                    /* bare line: no key */
+                value = unquote(p);
             }
 
-            *eq = '\0';
-            key = trim(p);
-            value = unquote(trim(eq + 1));
-
-            if (*key == '\0') {
-                err = INI_ERR_SYNTAX;
-                goto fail;
-            }
             if (strlen(key) >= INI_MAX_KEY || strlen(value) >= INI_MAX_VALUE) {
                 err = INI_ERR_TOO_LONG;
                 goto fail;
             }
 
-            /* Same key again in the same section: overwrite (last wins) */
-            e = find_entry(section, key);
+            /* Same key again in the same section: overwrite (last wins).
+             * Bare lines are always added, one entry per line. */
+            if (*key != '\0')
+                e = find_entry(section, key);
+
             if (e == NULL) {
                 if (g_count >= INI_MAX_ENTRIES) {
                     err = INI_ERR_FULL;
@@ -193,8 +197,25 @@ fail:
 
 const char *ini_get(const char *section, const char *key)
 {
-    const ini_entry *e = find_entry(section, key);
+    const ini_entry *e;
+
+    if (*key == '\0')       /* bare lines have no key: use ini_get_section() */
+        return NULL;
+
+    e = find_entry(section, key);
     return (e != NULL) ? e->value : NULL;
+}
+
+int ini_get_section(const char *section, const char *out[], int max_out)
+{
+    int i;
+    int n = 0;
+
+    for (i = 0; i < g_count && n < max_out; i++) {
+        if (strcmp(g_entries[i].section, section) == 0)
+            out[n++] = g_entries[i].value;
+    }
+    return n;
 }
 
 int ini_count(void)
@@ -220,7 +241,31 @@ const char *ini_strerror(int err)
     case INI_ERR_OPEN:     return "cannot open file";
     case INI_ERR_SYNTAX:   return "syntax error";
     case INI_ERR_TOO_LONG: return "line, section, key or value too long";
-    case INI_ERR_FULL:     return "too many keys (raise INI_MAX_ENTRIES)";
+    case INI_ERR_FULL:     return "too many entries (raise INI_MAX_ENTRIES)";
     default:               return (err >= 0) ? "no error" : "unknown error";
     }
+}
+
+
+/* ====================================================================
+ * Example program: GoldHEN-style plugins.ini
+ *
+ * Lists every entry, then the plugins for [default] (all titles)
+ * and for one title ID given on the command line.
+ * ==================================================================== */
+
+static void print_section(const char *section)
+{
+    const char *paths[INI_MAX_ENTRIES];
+    int count = ini_get_section(section, paths, INI_MAX_ENTRIES);
+    int i;
+
+    if (count == 0) {
+        printf("[%s] - no plugins\n", section);
+        return;
+    }
+
+    printf("[%s] - %d plugin(s):\n", section, count);
+    for (i = 0; i < count; i++)
+        printf("  %s\n", paths[i]);
 }
