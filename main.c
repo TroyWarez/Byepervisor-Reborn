@@ -355,8 +355,8 @@ int main(void)
         sleep(3);
         wait_for_elfldr();
         if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_ELF_SEARCH_PATH) != 0) {
-          printf("[!] Failed to launch K-Stuff-lite ELF\n");
-          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
+          printf("[!] Failed to launch kstuff-ng ELF\n");
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch kstuff-ng ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;
         }
         //install_syscall_hooks();
@@ -411,8 +411,8 @@ int main(void)
         sleep(3);
         wait_for_elfldr();
         if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_ELF_SEARCH_PATH) != 0) {
-          printf("[!] Failed to launch K-Stuff-lite ELF\n");
-          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
+          printf("[!] Failed to launch kstuff-ng ELF\n");
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch kstuff-ng ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;
         }
         //install_syscall_hooks();

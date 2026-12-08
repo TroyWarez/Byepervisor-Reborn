@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 #define REPO_BASE_PATH "/data/pldmgr/payloads/repo"
-#define KSTUFF_ELF_SEARCH_PATH "kstuff-"
+#define KSTUFF_ELF_SEARCH_PATH "kstuff-ng"
 
 /**
  * Send an ELF file from the filesystem to the local elfldr socket (port 9021).
