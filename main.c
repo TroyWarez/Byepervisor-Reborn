@@ -352,8 +352,7 @@ int main(void)
 
         printf("[+] Cleaning up resume hook\n");
         resume_hook_11X0_cleanup(cave);
-        sleep(3);
-        wait_for_elfldr();
+        sleep(6);
         if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_ELF_SEARCH_PATH) != 0) {
           printf("[!] Failed to launch kstuff-ng ELF\n");
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch kstuff-ng ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
@@ -408,8 +407,7 @@ int main(void)
 
         printf("[+] Uninstalling hook\n");
         uninstall_hook(HOOK_CORE, cave);
-        sleep(3);
-        wait_for_elfldr();
+        sleep(6);
         if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_ELF_SEARCH_PATH) != 0) {
           printf("[!] Failed to launch kstuff-ng ELF\n");
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch kstuff-ng ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
