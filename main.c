@@ -354,7 +354,7 @@ int main(void)
         resume_hook_11X0_cleanup(cave);
         sleep(3);
         wait_for_elfldr();
-        if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_LITE_ELF_SEARCH_PATH) != 0) {
+        if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_ELF_SEARCH_PATH) != 0) {
           printf("[!] Failed to launch K-Stuff-lite ELF\n");
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;
@@ -410,7 +410,7 @@ int main(void)
         uninstall_hook(HOOK_CORE, cave);
         sleep(3);
         wait_for_elfldr();
-        if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_LITE_ELF_SEARCH_PATH) != 0) {
+        if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_ELF_SEARCH_PATH) != 0) {
           printf("[!] Failed to launch K-Stuff-lite ELF\n");
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch K-Stuff-lite ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;

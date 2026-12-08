@@ -1,10 +1,11 @@
-#pragma once
+#ifndef LAUNCHER_H
+#define LAUNCHER_H
 
 #include <stddef.h>
 #include <stdint.h>
 
 #define REPO_BASE_PATH "/data/pldmgr/payloads/repo"
-#define KSTUFF_LITE_ELF_SEARCH_PATH "kstuff-lite"
+#define KSTUFF_ELF_SEARCH_PATH "kstuff-"
 
 /**
  * Send an ELF file from the filesystem to the local elfldr socket (port 9021).
@@ -36,3 +37,5 @@ int wait_for_elfldr(void);
  * @return 0 on success, -1 on failure.
  */
 int launchBigApp(const char* title_id);
+
+#endif
