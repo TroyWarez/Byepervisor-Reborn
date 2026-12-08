@@ -361,7 +361,7 @@ int main(void)
         }
         //install_syscall_hooks();
         #ifdef BIG_APP_TITLE_ID
-        sleep(3);
+        sleep(6);
             int status = launchBigApp(BIG_APP_TITLE_ID);
             if( status != 0) {
               notifyf("[+] Failed to launch \"%s\"\n Returned status: %d", BIG_APP_TITLE_ID, status);
@@ -417,7 +417,7 @@ int main(void)
         }
         //install_syscall_hooks();
         #ifdef BIG_APP_TITLE_ID
-        sleep(3);
+        sleep(6);
         int status = launchBigApp(BIG_APP_TITLE_ID);
         if( status != 0) {
               notifyf("[+] Failed to launch \"%s\"\n Returned status: %d", BIG_APP_TITLE_ID, status);
