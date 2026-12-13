@@ -352,10 +352,23 @@ int main(void)
 
         printf("[+] Cleaning up resume hook\n");
         resume_hook_11X0_cleanup(cave);
-        sleep(6);
+        sleep(3);
         if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_ELF_SEARCH_PATH) != 0) {
           printf("[!] Failed to launch kstuff-ng ELF\n");
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch kstuff-ng ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
+          return -1;
+        }
+        sleep(3);
+        wait_for_elfldr();
+        if(launch_elf_from_file(REPO_BASE_PATH, PS_PATCH_SYSTEM_ELF_AT_SEARCH_PATH) != 0) {
+          printf("[!] Failed to launch ps-patch-system ELF\n");
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch ps-patch-system ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
+          return -1;
+        }
+        wait_for_elfldr();
+        if(launch_elf_from_file(REPO_BASE_PATH, NEO_ENABLER_ELF_AT_SEARCH_PATH) != 0) {
+          printf("[!] Failed to launch neoenabler ELF\n");
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch neoenabler ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;
         }
         //install_syscall_hooks();
@@ -407,10 +420,23 @@ int main(void)
 
         printf("[+] Uninstalling hook\n");
         uninstall_hook(HOOK_CORE, cave);
-        sleep(6);
+        sleep(3);
         if(launch_elf_from_file(REPO_BASE_PATH, KSTUFF_ELF_SEARCH_PATH) != 0) {
           printf("[!] Failed to launch kstuff-ng ELF\n");
           notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch kstuff-ng ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
+          return -1;
+        }
+        sleep(3);
+        wait_for_elfldr();
+        if(launch_elf_from_file(REPO_BASE_PATH, PS_PATCH_SYSTEM_ELF_AT_SEARCH_PATH) != 0) {
+          printf("[!] Failed to launch ps-patch-system ELF\n");
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch ps-patch-system ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
+          return -1;
+        }
+        wait_for_elfldr();
+        if(launch_elf_from_file(REPO_BASE_PATH, NEO_ENABLER_ELF_AT_SEARCH_PATH) != 0) {
+          printf("[!] Failed to launch neoenabler ELF\n");
+          notifyf("[ERROR] GoldHEN Plugin Patcher\nCould not launch neoenabler ELF file in '%s'\nDoes the file exist?", REPO_BASE_PATH);
           return -1;
         }
         //install_syscall_hooks();

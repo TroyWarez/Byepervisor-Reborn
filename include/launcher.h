@@ -6,6 +6,8 @@
 
 #define REPO_BASE_PATH "/data/pldmgr/payloads/repo"
 #define KSTUFF_ELF_SEARCH_PATH "kstuff-ng"
+#define NEO_ENABLER_ELF_AT_SEARCH_PATH "neoenabler"
+#define PS_PATCH_SYSTEM_ELF_AT_SEARCH_PATH "ps-patch-system"
 
 /**
  * Send an ELF file from the filesystem to the local elfldr socket (port 9021).
