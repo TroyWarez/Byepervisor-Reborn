@@ -38,7 +38,7 @@ struct plugin_data {
 /* Static global buffer: every plugin entry from plugins.ini, in file order */
 static struct plugin_data g_plugins[MAX_PLUGINS];
 static int g_plugin_count = 0;
-
+extern uint64_t g_sysents_PS4;
 /*
  * Read plugins.ini into g_plugins.
  * Returns 0 on success, -1 if the file can't be read or parsed.
@@ -122,9 +122,9 @@ void install_syscall(uint32_t n, void *func) {
 }
 int install_syscall_hooks(void) {
 
-    if (load_plugin_data() < 0) {
-        printf("[!] Failed to load plugin data from %s\n", GOLDHEN_PLUGIN_INI_FILE_PATH);
-        return -1;
-    }
-    return 0;
+//    if (load_plugin_data() < 0) {
+//        printf("[!] Failed to load plugin data from %s\n", GOLDHEN_PLUGIN_INI_FILE_PATH);
+//        return -1;
+//    }
+    return g_sysents_PS4;
 }
