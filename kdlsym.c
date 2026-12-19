@@ -22,6 +22,7 @@
 
 uint64_t g_fw_version;
 uint64_t g_kernel_base = 0;
+uint64_t g_sysents_PS4 = 0;
 
 uint64_t ktext(uint64_t offset)
 {
@@ -36,34 +37,49 @@ uint64_t kgadget(kgadget_t gadget)
 
   switch(kernel_get_fw_version() & 0xffff0000) {
   case 0x11000000:
+    g_sysents_PS4 = g_sysents_PS4_1100;
     return ktext(g_gadget_map_1100[gadget]);
   case 0x11200000:
+    g_sysents_PS4 = g_sysents_PS4_1120; 
     return ktext(g_gadget_map_1120[gadget]);
   case 0x11400000:
+    g_sysents_PS4 = g_sysents_PS4_1140;
     return ktext(g_gadget_map_1140[gadget]);
   case 0x11600000:
+    g_sysents_PS4 = g_sysents_PS4_1160;
     return ktext(g_gadget_map_1160[gadget]);
   case 0x12000000:
+    g_sysents_PS4 = g_sysents_PS4_1200;
     return ktext(g_gadget_map_1200[gadget]);
   case 0x12020000:
+    g_sysents_PS4 = g_sysents_PS4_1202;
     return ktext(g_gadget_map_1202[gadget]);
   case 0x12200000:
+    g_sysents_PS4 = g_sysents_PS4_1220;
     return ktext(g_gadget_map_1220[gadget]);
   case 0x12400000:
+    g_sysents_PS4 = g_sysents_PS4_1240;
     return ktext(g_gadget_map_1240[gadget]);
   case 0x12600000:
+    g_sysents_PS4 = g_sysents_PS4_1260;
     return ktext(g_gadget_map_1260[gadget]);
   case 0x12700000:
+    g_sysents_PS4 = g_sysents_PS4_1270;
     return ktext(g_gadget_map_1270[gadget]);
   case 0x13000000:
+    g_sysents_PS4 = g_sysents_PS4_1300;
     return ktext(g_gadget_map_1300[gadget]);
   case 0x13200000:
+    g_sysents_PS4 = g_sysents_PS4_1320;
     return ktext(g_gadget_map_1320[gadget]);
   case 0x13400000:
+    g_sysents_PS4 = g_sysents_PS4_1340;
     return ktext(g_gadget_map_1340[gadget]);
   case 0x13420000:
+    g_sysents_PS4 = g_sysents_PS4_1342;
     return ktext(g_gadget_map_1342[gadget]);
   case 0x13600000:
+    g_sysents_PS4 = g_sysents_PS4_1360;
     return ktext(g_gadget_map_1360[gadget]);  
   default:
     return 0;
