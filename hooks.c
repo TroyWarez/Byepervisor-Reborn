@@ -153,7 +153,12 @@ int sys_sdk_cmd(struct thread *td, struct sys_sdk_cmd_args *uap)
 }
 static void install_syscall(uint32_t n, void *func) {
       struct sysent *p = &sysents_ps4[n];
+      struct sysent zeroFil;
+      memset(&zeroFil, '\0', sizeof(struct sysent));
+      kwrite((uint64_t)p, &zeroFil, sizeof(struct sysent));
+      kwrite32((uint64_t)&p->sy_narg, 8);
       kwrite64((uint64_t)&p->sy_call, (uint64_t)func);
+      kwrite32((uint64_t)&p->sy_thrcnt, 1);
 }
 void install_syscall_hooks(void) {
 
