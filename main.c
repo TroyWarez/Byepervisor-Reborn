@@ -156,11 +156,7 @@ static void uninstall_hook(int core_id, uint64_t cave)
 
 int main(void)
 {
-  if (syscall(500) != 78) {
-    printf("[+] sys_dynlib_load_prx already hooked, skipping patch\n");
-    notifyf("GoldHEN Plugin Patcher\nsys_dynlib_load_prx already hooked, skipping patch\n");
-    return 0;
-  }
+  wait_for_elfldr();
   uint32_t fw;
   uint64_t cave;
   uint64_t oracle;

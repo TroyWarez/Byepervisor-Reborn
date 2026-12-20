@@ -3,6 +3,7 @@
 
 
 static const uint64_t g_sysents_PS4_1160 = 0x1a8390; // sysent table address for PS4 syscalls 11.60
+static const uint64_t g_sysentvec_PS4_1160 = 0xdcbe10; // sysent execution vector for PS4 syscalls 11.60
 
 static const uint64_t g_sym_map_1160[] = {
   0x3B351B4,  // KERNEL_SYM_DMPML4I         (pmap_store + 0x29C, pattern verified across all FW)
