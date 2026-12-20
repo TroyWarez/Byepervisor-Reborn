@@ -6,6 +6,17 @@
 // golden
 // 6/12/2018
 
+#define GOLDHEN_SDK_CMD_VERSION            0
+#define GOLDHEN_SDK_CMD_KLOG               1
+#define GOLDHEN_SDK_CMD_JAILBREAK          2
+#define GOLDHEN_SDK_CMD_UNJAILBREAK        3
+#define GOLDHEN_SDK_CMD_PROCESS_INFO       4
+#define GOLDHEN_SDK_CMD_PROCESS_RW         5
+#define GOLDHEN_SDK_CMD_PROCESS_PRX_LOAD   6
+#define GOLDHEN_SDK_CMD_PROCESS_PRX_UNLOAD 7
+
+#define GOLDHEN_SDK_VERSION       0x00000100 // 1.00
+
 #include <elf.h>
 #include <stdint.h>
 // void hook_trap_fatal(struct trapframe *tf);

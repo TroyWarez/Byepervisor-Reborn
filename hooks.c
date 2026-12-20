@@ -121,20 +121,36 @@ int get_plugins_for_game(const char *game_id, const char *out[], int max_out)
     }
     return n;
 }
+
+static int sys_sdk_cmd(uint64_t cmd, void *data)
+{
+    switch (cmd) {
+    case GOLDHEN_SDK_CMD_VERSION:
+        return GOLDHEN_SDK_VERSION;
+    case GOLDHEN_SDK_CMD_KLOG:
+        return 0;
+    case GOLDHEN_SDK_CMD_JAILBREAK:
+        return 0;
+    case GOLDHEN_SDK_CMD_UNJAILBREAK:
+        return 0;
+    case GOLDHEN_SDK_CMD_PROCESS_INFO:
+        return 0;
+    case GOLDHEN_SDK_CMD_PROCESS_RW:
+        return 0;
+    case GOLDHEN_SDK_CMD_PROCESS_PRX_LOAD:
+        return sys_dynlib_load_prx(data, NULL);
+    case GOLDHEN_SDK_CMD_PROCESS_PRX_UNLOAD:
+        return 0;
+    default:
+        return -1;
+    }
+}
 static void install_syscall(uint32_t n, void *func) {
       struct sysent *p = &sysents_ps4[n];
       memset(p, '\0', sizeof(struct sysent));
       p->sy_narg = 8;
       p->sy_call = func;
       p->sy_thrcnt = 1;
-}
-static void *get_syscall(uint64_t n) {
-  struct sysent *p = &sysents_ps4[n];
-  return p->sy_call;
-}
-static void resolve_syscall(void) {
-  sys_dynlib_load_prx = get_syscall(594);
-  sys_dynlib_dlsym = get_syscall(591);
 }
 void install_syscall_hooks(void) {
 
@@ -147,8 +163,10 @@ void install_syscall_hooks(void) {
         return;
     }
     sysents_ps4 = (struct sysent *)g_sysents_PS4;
-    sys_dynlib_dlsym = get_syscall(591);
-    sys_dynlib_load_prx = get_syscall(594);
+    sys_dynlib_dlsym = (void*)&sysents_ps4[591].sy_call;
+    sys_dynlib_load_prx = (void*)&sysents_ps4[594].sy_call;
+
+    printf("[+] g_sysents_PS4.sy_call[594] = %p\n", sys_dynlib_load_prx);
     if (sys_dynlib_load_prx && sys_dynlib_dlsym) {
         //install_syscall(594, sys_dynlib_load_prx_hook);
      printf("[+] Failed to install syscall hooks for SYS_dynlib_load_prx and SYS_dynlib_dlsym\n");
