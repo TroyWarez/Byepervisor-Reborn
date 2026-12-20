@@ -13,6 +13,8 @@
 #include <sys/syscall.h>
 #include <sys/sysent.h>
 #include "ini.h"
+#include "hooks.h"
+#include "util.h"
 
 static struct sysent* sysents_ps4;
 static int (*sys_dynlib_load_prx)(void *param_1, void *param_2);
@@ -122,35 +124,36 @@ int get_plugins_for_game(const char *game_id, const char *out[], int max_out)
     return n;
 }
 
-static int sys_sdk_cmd(uint64_t cmd, void *data)
+int sys_sdk_cmd(struct thread *td, struct sys_sdk_cmd_args *uap)
 {
-    switch (cmd) {
+    int r = 0;
+    switch (uap->cmd) {
     case GOLDHEN_SDK_CMD_VERSION:
-        return GOLDHEN_SDK_VERSION;
+        td->td_retval[0] = GOLDHEN_SDK_VERSION;
     case GOLDHEN_SDK_CMD_KLOG:
-        return 0;
+        td->td_retval[0] = 0;
     case GOLDHEN_SDK_CMD_JAILBREAK:
-        return 0;
+        td->td_retval[0] = 0;
     case GOLDHEN_SDK_CMD_UNJAILBREAK:
-        return 0;
+        td->td_retval[0] = 0;
     case GOLDHEN_SDK_CMD_PROCESS_INFO:
-        return 0;
+        td->td_retval[0] = 0;
     case GOLDHEN_SDK_CMD_PROCESS_RW:
-        return 0;
+        td->td_retval[0] = 0;
     case GOLDHEN_SDK_CMD_PROCESS_PRX_LOAD:
-        return sys_dynlib_load_prx(data, NULL);
+        td->td_retval[0] = sys_dynlib_load_prx(uap->data, NULL);
     case GOLDHEN_SDK_CMD_PROCESS_PRX_UNLOAD:
-        return 0;
+        td->td_retval[0] = 0;
     default:
-        return -1;
+        r = 1;
+        break;
     }
+  td->td_retval[0] = r;
+  return r;
 }
 static void install_syscall(uint32_t n, void *func) {
       struct sysent *p = &sysents_ps4[n];
-      memset(p, '\0', sizeof(struct sysent));
-      p->sy_narg = 8;
-      p->sy_call = func;
-      p->sy_thrcnt = 1;
+      kwrite64((uint64_t)&p->sy_call, (uint64_t)func);
 }
 void install_syscall_hooks(void) {
 
@@ -168,7 +171,7 @@ void install_syscall_hooks(void) {
 
     printf("[+] g_sysents_PS4.sy_call[594] = %p\n", sys_dynlib_load_prx);
     if (sys_dynlib_load_prx && sys_dynlib_dlsym) {
-        //install_syscall(594, sys_dynlib_load_prx_hook);
+     install_syscall(500, sys_sdk_cmd);
      printf("[+] Failed to install syscall hooks for SYS_dynlib_load_prx and SYS_dynlib_dlsym\n");
     }
     printf("[+] Installed syscall hooks for SYS_dynlib_load_prx and SYS_dynlib_dlsym\n");

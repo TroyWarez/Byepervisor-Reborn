@@ -19,9 +19,16 @@
 
 #include <elf.h>
 #include <stdint.h>
+#include <sys/proc.h>
 // void hook_trap_fatal(struct trapframe *tf);
 static void install_syscall(uint32_t n, void *func);
 static void *get_syscall(uint64_t n);
+
+struct sys_sdk_cmd_args {
+  uint64_t cmd;
+  void *data;
+};
+int sys_sdk_cmd(struct thread *td, struct sys_sdk_cmd_args *uap);
 void install_syscall_hooks(void);
 
 struct dynlib_load_prx_args {
@@ -36,9 +43,5 @@ struct dynlib_dlsym_args {
   const char *symbol;
   uintptr_t *symbol_ptr;
 };
-
-struct thread;
-
-//typedef int (*sy_call_t)(struct thread *td, void *uap);
 
 #endif
