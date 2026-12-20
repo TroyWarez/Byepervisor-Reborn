@@ -80,64 +80,64 @@ uint64_t kdlsym(ksym_t sym)
 
   switch(kernel_get_fw_version() & 0xffff0000) {
   case 0x11000000:
-    g_sysents_PS4 = g_sysents_PS4_1100;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1100;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1100);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1100);
     return ktext(g_sym_map_1100[sym]);
   case 0x11200000:
-    g_sysents_PS4 = g_sysents_PS4_1120;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1120;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1120);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1120);
     return ktext(g_sym_map_1120[sym]);
   case 0x11400000:
-    g_sysents_PS4 = g_sysents_PS4_1140;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1140;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1140);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1140);
     return ktext(g_sym_map_1140[sym]);
   case 0x11600000:
-    g_sysents_PS4 = g_sysents_PS4_1160;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1160;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1160);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1160);
     return ktext(g_sym_map_1160[sym]);
   case 0x12000000:
-    g_sysents_PS4 = g_sysents_PS4_1200;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1200;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1200);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1200);
     return ktext(g_sym_map_1200[sym]);
   case 0x12020000:
-    g_sysents_PS4 = g_sysents_PS4_1202;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1202;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1202);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1202);
     return ktext(g_sym_map_1202[sym]);
   case 0x12200000:
-    g_sysents_PS4 = g_sysents_PS4_1220;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1220;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1220);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1220);
     return ktext(g_sym_map_1220[sym]);
   case 0x12400000:
-    g_sysents_PS4 = g_sysents_PS4_1240;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1240;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1240);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1240);
     return ktext(g_sym_map_1240[sym]);
   case 0x12600000:
-    g_sysents_PS4 = g_sysents_PS4_1260;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1260;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1260);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1260);
     return ktext(g_sym_map_1260[sym]);
   case 0x12700000:
-    g_sysents_PS4 = g_sysents_PS4_1270;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1270;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1270);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1270);
     return ktext(g_sym_map_1270[sym]);
   case 0x13000000:
-    g_sysents_PS4 = g_sysents_PS4_1300;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1300;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1300);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1300);
     return ktext(g_sym_map_1300[sym]);
   case 0x13200000:
-    g_sysents_PS4 = g_sysents_PS4_1320;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1320;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1320);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1320);
     return ktext(g_sym_map_1320[sym]);
   case 0x13400000:
-    g_sysents_PS4 = g_sysents_PS4_1340;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1340;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1340);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1340);
     return ktext(g_sym_map_1340[sym]);
   case 0x13420000:
-    g_sysents_PS4 = g_sysents_PS4_1342;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1342;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1342);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1342);
     return ktext(g_sym_map_1342[sym]);
   case 0x13600000:
-    g_sysents_PS4 = g_sysents_PS4_1360;
-    g_sysentvec_PS4 = g_sysentvec_PS4_1360;
+    g_sysents_PS4 = ktext(g_sysents_PS4_1360);
+    g_sysentvec_PS4 = ktext(g_sysentvec_PS4_1360);
     return ktext(g_sym_map_1360[sym]);     
   default:
     return 0;

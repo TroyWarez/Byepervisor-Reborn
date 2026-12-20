@@ -126,6 +126,7 @@ int get_plugins_for_game(const char *game_id, const char *out[], int max_out)
 
 int sys_sdk_cmd(struct thread *td, struct sys_sdk_cmd_args *uap)
 {
+    printf("[DEBUG] sys_sdk_cmd called\n");
     int r = 0;
     switch (uap->cmd) {
     case GOLDHEN_SDK_CMD_VERSION:
@@ -171,13 +172,13 @@ void install_syscall_hooks(void) {
         return;
     }
     sysents_ps4 = (struct sysent *)g_sysents_PS4;
+    printf("[+] sys_sdk_cmd addr = %p\n", &sys_sdk_cmd);
     sys_dynlib_dlsym = (void*)&sysents_ps4[591].sy_call;
     sys_dynlib_load_prx = (void*)&sysents_ps4[594].sy_call;
 
-    printf("[+] g_sysents_PS4.sy_call[594] = %p\n", sys_dynlib_load_prx);
     if (sys_dynlib_load_prx && sys_dynlib_dlsym) {
-     install_syscall(500, sys_sdk_cmd);
-     printf("[+] Failed to install syscall hooks for SYS_dynlib_load_prx and SYS_dynlib_dlsym\n");
+     install_syscall(591, sys_sdk_cmd);
+     install_syscall(594, sys_sdk_cmd);
     }
     printf("[+] Installed syscall hooks for SYS_dynlib_load_prx and SYS_dynlib_dlsym\n");
 }
