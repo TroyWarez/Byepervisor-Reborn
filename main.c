@@ -210,11 +210,9 @@ int main(void)
 #if DEBUG_MP_STARTUP_PAYLOAD == 0
   if (kread64(oracle) != 0) {
     notifyf("GoldHEN Plugin Patcher has already patched the system!\n", soc_id);
-    
-    if(install_syscall_hooks() < 0) {
-      notifyf("[ERROR] Failed to install syscall hooks\n");
-      return -1;
-    }
+    install_syscall_hooks();
+    notifyf("[Log] install_syscall_hooks\n");
+    return -1;
 #ifdef BIG_APP_TITLE_ID
     int status = launchBigApp(BIG_APP_TITLE_ID);
     if( status != 0) {

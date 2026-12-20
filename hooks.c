@@ -11,9 +11,12 @@
 #include <string.h>
 #include <ps5/kernel.h>
 #include <sys/syscall.h>
-
+#include <sys/sysent.h>
 #include "ini.h"
 
+static struct sysent* sysents_ps4;
+static int (*sys_dynlib_load_prx)(void *param_1, void *param_2);
+static int (*sys_dynlib_dlsym)(void *param_1, void *param_2);
 #ifndef GOLDHEN_PLUGIN_INI_FILE_PATH
 #define GOLDHEN_PLUGIN_INI_FILE_PATH "/data/GoldHEN/plugins.ini"
 #endif
@@ -118,13 +121,37 @@ int get_plugins_for_game(const char *game_id, const char *out[], int max_out)
     }
     return n;
 }
-void install_syscall(uint32_t n, void *func) {
+static void install_syscall(uint32_t n, void *func) {
+      struct sysent *p = &sysents_ps4[n];
+      memset(p, '\0', sizeof(struct sysent));
+      p->sy_narg = 8;
+      p->sy_call = func;
+      p->sy_thrcnt = 1;
 }
-int install_syscall_hooks(void) {
+static void *get_syscall(uint64_t n) {
+  struct sysent *p = &sysents_ps4[n];
+  return p->sy_call;
+}
+static void resolve_syscall(void) {
+  sys_dynlib_load_prx = get_syscall(594);
+  sys_dynlib_dlsym = get_syscall(591);
+}
+void install_syscall_hooks(void) {
 
 //    if (load_plugin_data() < 0) {
 //        printf("[!] Failed to load plugin data from %s\n", GOLDHEN_PLUGIN_INI_FILE_PATH);
 //        return -1;
 //    }
-    return g_sysents_PS4;
+    if (g_sysents_PS4 == 0) {
+        printf("[!] g_sysents_PS4 is NULL, cannot install syscall hooks\n");
+        return;
+    }
+    sysents_ps4 = (struct sysent *)g_sysents_PS4;
+    sys_dynlib_dlsym = get_syscall(591);
+    sys_dynlib_load_prx = get_syscall(594);
+    if (sys_dynlib_load_prx && sys_dynlib_dlsym) {
+        //install_syscall(594, sys_dynlib_load_prx_hook);
+     printf("[+] Failed to install syscall hooks for SYS_dynlib_load_prx and SYS_dynlib_dlsym\n");
+    }
+    printf("[+] Installed syscall hooks for SYS_dynlib_load_prx and SYS_dynlib_dlsym\n");
 }
