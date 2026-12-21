@@ -1,9 +1,6 @@
 #ifndef OFFSETS_13_00_H
 #define OFFSETS_13_00_H
 
-static const uint64_t g_sysents_PS4_1300 = 0x1AE1D0; // sysent table address for PS4 syscalls 13.00
-static const uint64_t g_sysentvec_PS4_1300 = 0xddda30; // sysent execution vector for PS4 syscalls 13.00
-
 uint64_t g_sym_map_1300[] = {
   0x3B25294,  // KERNEL_SYM_DMPML4I
   0x3B25298,  // KERNEL_SYM_DMPDPI

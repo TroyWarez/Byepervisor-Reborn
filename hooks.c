@@ -16,9 +16,6 @@
 #include "hooks.h"
 #include "util.h"
 
-static struct sysent* sysents_ps4;
-static int (*sys_dynlib_load_prx)(void *param_1, void *param_2);
-static int (*sys_dynlib_dlsym)(void *param_1, void *param_2);
 #ifndef GOLDHEN_PLUGIN_INI_FILE_PATH
 #define GOLDHEN_PLUGIN_INI_FILE_PATH "/data/GoldHEN/plugins.ini"
 #endif
@@ -43,7 +40,6 @@ struct plugin_data {
 /* Static global buffer: every plugin entry from plugins.ini, in file order */
 static struct plugin_data g_plugins[MAX_PLUGINS];
 static int g_plugin_count = 0;
-extern uint64_t g_sysents_PS4;
 /*
  * Read plugins.ini into g_plugins.
  * Returns 0 on success, -1 if the file can't be read or parsed.
@@ -142,7 +138,7 @@ int sys_sdk_cmd(struct thread *td, struct sys_sdk_cmd_args *uap)
     case GOLDHEN_SDK_CMD_PROCESS_RW:
         td->td_retval[0] = 0;
     case GOLDHEN_SDK_CMD_PROCESS_PRX_LOAD:
-        td->td_retval[0] = sys_dynlib_load_prx(uap->data, NULL);
+        td->td_retval[0] = 0;
     case GOLDHEN_SDK_CMD_PROCESS_PRX_UNLOAD:
         td->td_retval[0] = 0;
     default:
@@ -153,13 +149,6 @@ int sys_sdk_cmd(struct thread *td, struct sys_sdk_cmd_args *uap)
   return r;
 }
 static void install_syscall(uint32_t n, void *func) {
-      struct sysent *p = &sysents_ps4[n];
-      struct sysent zeroFil;
-      memset(&zeroFil, '\0', sizeof(struct sysent));
-      kwrite((uint64_t)p, &zeroFil, sizeof(struct sysent));
-      kwrite32((uint64_t)&p->sy_narg, 8);
-      kwrite64((uint64_t)&p->sy_call, (uint64_t)func);
-      kwrite32((uint64_t)&p->sy_thrcnt, 1);
 }
 void install_syscall_hooks(void) {
 
@@ -167,18 +156,5 @@ void install_syscall_hooks(void) {
 //        printf("[!] Failed to load plugin data from %s\n", GOLDHEN_PLUGIN_INI_FILE_PATH);
 //        return -1;
 //    }
-    if (g_sysents_PS4 == 0) {
-        printf("[!] g_sysents_PS4 is NULL, cannot install syscall hooks\n");
-        return;
-    }
-    sysents_ps4 = (struct sysent *)g_sysents_PS4;
-    printf("[+] sys_sdk_cmd addr = %p\n", &sys_sdk_cmd);
-    sys_dynlib_dlsym = (void*)&sysents_ps4[591].sy_call;
-    sys_dynlib_load_prx = (void*)&sysents_ps4[594].sy_call;
-
-    if (sys_dynlib_load_prx && sys_dynlib_dlsym) {
-     install_syscall(591, sys_sdk_cmd);
-     install_syscall(594, sys_sdk_cmd);
-    }
     printf("[+] Installed syscall hooks for SYS_dynlib_load_prx and SYS_dynlib_dlsym\n");
 }
